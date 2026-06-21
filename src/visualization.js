@@ -24,10 +24,15 @@ export function createVisualizer(rootSelector) {
       g.transition().duration(700).attr('transform', `translate(${x},${y})`);
 
       const path = g.select('.shape-path');
-      path.transition().duration(700)
-        .attr('d', shapePathFor(d))
-        .attr('fill', d.color)
-        .attr('opacity', 0.9);
+      const pathData = shapePathFor(d);
+      if (pathData) {
+        path.transition().duration(700)
+          .attr('d', pathData)
+          .attr('fill', d.color)
+          .attr('stroke', '#333')
+          .attr('stroke-width', 0.5)
+          .attr('opacity', 0.9);
+      }
 
       g.select('.shape-label').text(`${d.id} ${Math.round(d.value*100)/100}`);
     });
@@ -37,35 +42,83 @@ export function createVisualizer(rootSelector) {
 
   function shapePathFor(d) {
     const s = d.size;
-    switch(d.type) {
-      case 'circle': return d3.symbol().type(d3.symbolCircle).size(s*s)();
-      case 'triangle': return d3.symbol().type(d3.symbolTriangle).size(s*s)();
-      case 'hexagon': return hexPath(s);
-      case 'wave': return wavePath(s);
-      case 'ring': return ringPath(s);
-      case 'star': return starPath(s);
-      case 'comet': return cometPath(s);
-      case 'spiral': return spiralPath(s);
-      case 'magnet': return magnetPath(s);
-      default: return d3.symbol().type(d3.symbolCircle).size(s*s)();
+    try {
+      switch(d.type) {
+        case 'circle': 
+          return d3.symbol().type(d3.symbolCircle).size(s*s)();
+        case 'triangle': 
+          return d3.symbol().type(d3.symbolTriangle).size(s*s)();
+        case 'hexagon': 
+          return hexPath(s);
+        case 'wave': 
+          return wavePath(s);
+        case 'ring': 
+          return ringPath(s);
+        case 'star': 
+          return d3.symbol().type(d3.symbolStar).size(s*s)();
+        case 'comet': 
+          return cometPath(s);
+        case 'spiral': 
+          return d3.symbol().type(d3.symbolDiamond).size(s*s)();
+        case 'distort':
+          return distortPath(s);
+        case 'magnet': 
+          return magnetPath(s);
+        default: 
+          return d3.symbol().type(d3.symbolCircle).size(s*s)();
+      }
+    } catch (err) {
+      console.warn(`Failed to generate path for type ${d.type}:`, err);
+      return d3.symbol().type(d3.symbolCircle).size(s*s)();
     }
   }
 
   function hexPath(s) {
     const r = s/2;
     let p = '';
-    for (let i=0;i<6;i++) { const a = (Math.PI/3)*i; const x = r*Math.cos(a); const y = r*Math.sin(a); p += (i===0? 'M':'L')+x+','+y; }
+    for (let i=0;i<6;i++) { 
+      const a = (Math.PI/3)*i; 
+      const x = r*Math.cos(a); 
+      const y = r*Math.sin(a); 
+      p += (i===0? 'M':'L')+x+','+y; 
+    }
     return p+'Z';
   }
 
-  function wavePath(s){ const w=s; return `M ${-w} ${0} C ${-w/2} ${-w} ${w/2} ${w} ${w} 0 C ${w/2} ${-w} ${-w/2} ${w} ${-w} 0 Z`; }
-  function ringPath(s){ return d3.symbol().type(d3.symbolCircle).size((s*0.8)*(s*0.8))(); }
-  function starPath(s){ return d3.symbol().type(d3.symbolStar).size(s*s)(); }
-  function cometPath(s){ return `M ${-s} 0 Q ${-s/2} ${-s*1.2} ${s} 0 L ${s/4} ${s/6} Q ${-s/4} ${0} ${-s} 0 Z`; }
-  function spiralPath(s){ return d3.symbol().type(d3.symbolDiamond).size(s*s)(); }
+  function wavePath(s){ 
+    const w = s/2; 
+    return `M ${-w} 0 C ${-w/2} ${-w/2} ${w/2} ${w/2} ${w} 0 C ${w/2} ${-w/2} ${-w/2} ${w/2} ${-w} 0 Z`; 
+  }
+
+  function ringPath(s){ 
+    const r = s/2;
+    const innerR = r * 0.5;
+    // Draw outer circle, then inner circle cut out
+    return `M ${r} 0 A ${r} ${r} 0 1 1 ${-r} 0 A ${r} ${r} 0 1 1 ${r} 0 M ${innerR} 0 A ${innerR} ${innerR} 0 1 0 ${-innerR} 0 A ${innerR} ${innerR} 0 1 0 ${innerR} 0 Z`;
+  }
+
+  function cometPath(s){ 
+    return `M ${-s} 0 Q ${-s/2} ${-s*1.2} ${s} 0 L ${s/4} ${s/6} Q ${-s/4} ${0} ${-s} 0 Z`; 
+  }
+
+  function distortPath(s){
+    // Wavy circular shape
+    const r = s/2;
+    let p = 'M';
+    for (let i = 0; i < 12; i++) {
+      const angle = (i / 12) * Math.PI * 2;
+      const waviness = Math.sin(angle * 3) * 0.2 * r;
+      const rad = r + waviness;
+      const x = rad * Math.cos(angle);
+      const y = rad * Math.sin(angle);
+      p += (i === 0 ? ` ${x} ${y}` : ` L ${x} ${y}`);
+    }
+    return p + ' Z';
+  }
+
   function magnetPath(s){
     const r = s/2;
-    // simple horseshoe shape
+    // Horseshoe magnet shape (two rounded bumps)
     return `M ${-r} ${-r} A ${r} ${r} 0 0 1 ${r} ${-r} L ${r*0.6} ${-r*0.2} A ${r*0.6} ${r*0.6} 0 0 0 ${-r*0.6} ${-r*0.2} Z`;
   }
 
