@@ -1,0 +1,33 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare publish directory
+        run: |
+          rm -rf ./publish || true
+          mkdir -p ./publish
+          # Copy repository files except the server, .github, and node_modules
+          rsync -av --exclude 'server' --exclude '.github' --exclude 'node_modules' --exclude '.git' ./ ./publish/
+          # Ensure index.html present
+          ls -la ./publish
+
+      - name: Upload artifact for Pages
+        uses: actions/upload-pages-artifact@v1
+        with:
+          path: ./publish
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v1

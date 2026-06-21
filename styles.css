@@ -1,0 +1,11 @@
+:root{--bg:#0f1720;--panel:#0b1220;--muted:#9aa6b2;--accent:#2dd4bf}
+body{margin:0;font-family:Inter,Segoe UI,Arial;background:linear-gradient(180deg,#071021 0%,#0b1622 100%);color:#e6eef6}
+header{padding:18px 24px;border-bottom:1px solid rgba(255,255,255,0.03)}
+main{padding:18px}
+#dashboard{display:flex;gap:16px}
+#viz{flex:1;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-radius:8px;padding:12px}
+#metrics{width:320px;background:rgba(255,255,255,0.02);padding:12px;border-radius:8px}
+#controls{display:flex;align-items:center;gap:12px;padding:8px}
+input,button{padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit}
+svg{width:100%;height:600px}
+.shape-label{font-size:12px;fill:#cfe8f5}

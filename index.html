@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Patterns — Celestial & Earth Influence Visualizer</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Patterns — Influence Geometry Monitor</h1>
+      <p>Combines simulated or real data (weather, tides, jetstreams, oceans, space) into geometric shapes.</p>
+    </header>
+
+    <main>
+      <section id="controls">
+        <label><input id="use-sim" type="checkbox" checked /> Use simulated data</label>
+        <button id="refresh">Refresh Now</button>
+        <div id="api-keys">
+          <small>Provide API keys in the inputs below (optional).</small>
+          <div>
+            <input id="key-weather" placeholder="OpenWeatherMap API key (optional)" />
+            <input id="key-nasa" placeholder="NASA / Space Weather API key (optional)" />
+          </div>
+        </div>
+        <div id="server-controls">
+          <label><input id="use-server" type="checkbox" /> Enable server-side training</label>
+          <input id="server-url" placeholder="Server URL (http://localhost:3000)" />
+          <button id="train-model">Train Server Model</button>
+        </div>
+      </section>
+
+      <section id="dashboard">
+        <div id="viz"></div>
+        <aside id="metrics">
+          <h2>Metrics</h2>
+          <div id="metrics-list"></div>
+          <h3>Pattern Alerts</h3>
+          <ul id="alerts"></ul>
+        </aside>
+      </section>
+    </main>
+
+    <footer>
+      <small>Designed to run as a static site. For real APIs, configure keys and CORS/proxy as needed.</small>
+    </footer>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
